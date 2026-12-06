@@ -175,16 +175,12 @@ class OverlapPatchEmbed(nn.Module):
         return x
 
 class SkipPatchEmbed(nn.Module):
-    """Degradation-Feature Prompt Module (DFPM), Sec. III-A / Eq. (1).
+    """Degradation-Feature Prompt Module (DFPM) -- Sec. III-A, Eq. (1).
 
-    A coarse skip path from the *raw* image to a deeper encoder stage:
-
-        x0 = conv1x1(avg_pool(x))
-        x0 = conv3x3(x0 * sigmoid(conv1x1(GAP(x0))))
-
-    The GAP -> 1x1 conv -> Sigmoid branch provides the global (weather-strength) context,
-    while the trailing 3x3 convolution injects the local spatial context that the purely
-    global channel recalibration would miss (see Table V of the paper).
+    Builds a coarse skip path from the *raw* image to a deeper encoder stage: the
+    degradation prior is extracted, recalibrated with global context and then refined
+    with local context, so that both globally distributed atmospheric effects and
+    fine-grained particles are preserved. See Table V for the receptive-field study.
     """
 
     def __init__(self, in_c=3, dim=48, bias=False):
@@ -193,23 +189,23 @@ class SkipPatchEmbed(nn.Module):
         self.downsample = nn.AvgPool2d(2, stride=2, padding=0, ceil_mode=False, count_include_pad=True)
         self.channel_proj = nn.Conv2d(in_c, dim, kernel_size=1, bias=bias)
 
-        # channel-wise degradation recalibration: GAP -> 1x1 conv -> sigmoid
+        # recalibrate the degradation prior with global (weather-strength) context
         self.gap = nn.AdaptiveAvgPool2d(1)
         self.conv1x1 = nn.Conv2d(dim, dim, kernel_size=1, bias=bias)
         self.sigmoid = nn.Sigmoid()
 
-        # 3x3 convolution fusing the global weights with the local spatial context
-        # (a dense 3x3 conv is used, as in Eq. 1 -- adding groups=dim would turn it
-        # into a depth-wise convolution)
+        # local refinement: fuse the recalibrated prior with its spatial context
+        # (a dense convolution is used, as in Eq. 1 -- adding groups=dim would turn
+        # it into a depth-wise convolution)
         self.conv3x3 = nn.Conv2d(dim, dim, kernel_size=3, stride=1, padding=1, bias=bias)
 
     def forward(self, x):
         x = self.downsample(x)
         x0 = self.channel_proj(x)          # x0
 
-        attn = self.sigmoid(self.conv1x1(self.gap(x0)))  # sigmoid(conv(GAP(x0)))
+        attn = self.sigmoid(self.conv1x1(self.gap(x0)))  # global modulation weights
         out = x0 * attn                    # amplify degradation-relevant channels
-        out = self.conv3x3(out)            # conv3x3(...)
+        out = self.conv3x3(out)            # local refinement
 
         return out
 

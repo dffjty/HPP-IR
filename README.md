@@ -18,9 +18,7 @@ Official PyTorch implementation of the paper **HPP–IR**, published in *IEEE Tr
 
 All-in-one image restoration aims to recover clean images from haze, rain, raindrops and snow with **a single set of weights**. HPP–IR is a **two-level collaborative prompting** architecture built on a lightweight U-Net backbone:
 
-1. **Degradation-Feature Prompt Module (DFPM)** — a parallel branch that re-injects the raw degraded image into every deeper encoder stage, so that high-frequency weather cues are not diluted by deep semantics. Inside each DFPM the prior is recalibrated by global context and then refined by a 3×3 convolution:
-
-   $$x_0' = \mathrm{Conv}_{3\times3}\!\Big(x_0 \cdot \sigma\big(\mathrm{Conv}_{1\times1}(\mathrm{GAP}(x_0))\big)\Big)$$
+1. **Degradation-Feature Prompt Module (DFPM)** — a parallel branch that re-injects the raw degraded image into every deeper encoder stage, so that high-frequency weather cues are not diluted by the growing semantic abstraction of the encoder. The prior of each stage is first recalibrated with global context and then refined with local context, which lets a single module cover both globally distributed atmospheric effects and fine-grained particles.
 
 2. **Cross-Layer Prompt Component (CLPC)** — embedded in the encoder–decoder skip connections. It converts the preserved degradation priors into input-conditioned prompts and fuses them with the encoder features, selectively amplifying restoration-relevant responses while suppressing irrelevant noise.
 
@@ -30,25 +28,12 @@ The full model has **14.82 M** parameters and **78.35 GMacs**, and runs in **0.0
 
 ## Results
 
-Average PSNR / SSIM over the four in-domain benchmarks and the unseen rain–haze coupled set (Table I of the paper). Best results in the paper's Table I are highlighted in red, second best in blue and third best in green; here the proposed model is shown in bold.
+Restoration examples on the four benchmarks and on the unseen rain–haze coupled set are shown in Figs. 5–9 of the paper; full-resolution comparisons are linked below:
 
-| Methods | SOTS (haze) | Rain1400 | Raindrop | Snow100K-L | Average | Coupled (zero-shot) |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| MPRNet | 26.64 / 0.9428 | 32.44 / 0.9366 | 29.39 / 0.9000 | 28.53 / 0.9000 | 29.25 / 0.9200 | 16.35 / 0.5725 |
-| AirNet | 27.83 / 0.9503 | 24.73 / 0.7890 | 26.17 / 0.8674 | 26.04 / 0.8789 | 26.19 / 0.8714 | 16.07 / 0.5832 |
-| TransWeather | 25.40 / 0.9332 | 30.14 / 0.8968 | 28.84 / 0.8420 | 28.84 / 0.9260 | 28.31 / 0.9245 | 15.10 / 0.5666 |
-| WGWS-Net | 27.97 / 0.9213 | 32.49 / 0.9324 | 31.35 / 0.9228 | 27.49 / 0.8870 | 29.83 / 0.9159 | 25.15 / 0.8933 |
-| PromptIR | 24.43 / 0.8870 | 30.82 / 0.9131 | 30.06 / 0.8578 | 26.88 / 0.8800 | 27.80 / 0.8934 | 13.67 / 0.5720 |
-| GridFormer | 26.86 / 0.9070 | 31.90 / 0.9033 | 32.23 / 0.9334 | 29.36 / 0.9083 | 30.09 / 0.9130 | 16.63 / 0.5851 |
-| Histoformer | 28.69 / 0.9017 | 32.21 / 0.9194 | 30.38 / 0.8908 | 29.70 / 0.9129 | 30.25 / 0.9062 | 26.53 / 0.8830 |
-| MEASNet | 28.39 / 0.9687 | 31.29 / 0.9167 | 29.15 / 0.8818 | 30.37 / 0.9139 | 29.80 / 0.9203 | 15.15 / 0.5920 |
-| AdaIR | 29.86 / 0.9747 | 31.38 / 0.9182 | 30.74 / 0.9155 | 29.34 / 0.8669 | 30.33 / 0.9238 | 14.42 / 0.5793 |
-| AWRaCLe | 27.22 / 0.9280 | 31.48 / 0.9172 | 29.45 / 0.9075 | 29.16 / 0.8990 | 29.33 / 0.9129 | 13.59 / 0.5814 |
-| MPMF-Net | 27.24 / 0.9298 | 29.17 / 0.8852 | 26.04 / 0.8766 | 26.26 / 0.8652 | 27.18 / 0.8892 | 16.90 / 0.5854 |
-| BaryIR | 27.80 / 0.9339 | 29.95 / 0.8972 | 26.76 / 0.8685 | 26.51 / 0.8684 | 27.76 / 0.8920 | 16.56 / 0.5926 |
-| **HPP–IR (ours)** | **29.32 / 0.9321** | **33.19 / 0.9510** | **31.01 / 0.9465** | **30.15 / 0.9355** | **30.92 / 0.9413** | **28.95 / 0.8988** |
+- Dehazing (SOTS), deraining (Rain1400), raindrop removal, desnowing (Snow100K-L) — *link to be added*
+- Rain–haze coupled set (zero-shot generalisation) — *link to be added*
 
-All numbers are measured on the full official test sets of RESIDE-SOTS, Rain1400, Raindrop and Snow100K-L, following the protocol of Sec. IV-A. The validation folders used during training contain only a small subset of each test set, so the PSNR/SSIM printed in the training log are **not** directly comparable with the table above; use `test.py` + `evaluate_psnr_ssim.py` on the complete test sets for the final scores.
+Overall, HPP-IR reaches **30.92 dB / 0.9413** average PSNR/SSIM over the four benchmarks and **28.95 dB / 0.8988** on the unseen coupled set; the complete comparison table is Table I of the paper. All scores are measured on the full official test sets following the protocol of Sec. IV-A — the small subsets used for validation during training are not directly comparable with these numbers.
 
 ## Installation
 
@@ -62,16 +47,13 @@ pip install -r requirements.txt
 
 ## Datasets
 
-We follow the standard all-in-one restoration protocol:
+We follow the standard all-in-one restoration protocol: RESIDE-OTS → SOTS for dehazing, Rain1400 for rain streaks, Raindrop for raindrops, Snow100K → Snow100K-L for desnowing. The rain–haze **coupled** set is never used for training; it only serves the zero-shot evaluation.
 
-| Degradation | Training set | Testing set |
-|---|---|---|
-| Haze | RESIDE-OTS (72,135) | SOTS (500) |
-| Rain streaks | Rain1400 (12,600) | Rain1400 test (1,400) |
-| Raindrops | Raindrop (861) | Raindrop test-a (58) |
-| Snow | Snow100K (50,000) | Snow100K-L (16,801) |
+**Download** — the exact folders used in our experiments, already arranged as `input` / `gt` pairs:
 
-The rain–haze **coupled** dataset is never used for training; it is only used for zero-shot generalisation.
+- Training set (four degradations mixed) — *link to be added*
+- Test sets: haze / rain / raindrop / snow — *link to be added*
+- Rain–haze coupled test set (zero-shot) — *link to be added*
 
 Arrange the data as follows (low- and high-quality images must share the same file names):
 
@@ -124,7 +106,7 @@ python params_flops.py --res 256
 
 ## Pretrained model
 
-The checkpoint of the released HPP-IR model — DFPM exactly as in Eq. (1) (GAP → 1×1 conv → Sigmoid → 3×3 conv), joint L1 + PCC training, 300K iterations — is attached to the [**v1.0.0 release**](https://github.com/dffjty/HPP-IR/releases/tag/v1.0.0):
+The checkpoint of the released HPP-IR model (joint L1 + PCC training, 300K iterations) is attached to the [**v1.0.0 release**](https://github.com/dffjty/HPP-IR/releases/tag/v1.0.0):
 
 ```bash
 wget https://github.com/dffjty/HPP-IR/releases/download/v1.0.0/HPP-IR_TCSVT2026.pth
@@ -162,7 +144,7 @@ HPP-IR/
 
 | Paper | Implementation |
 |---|---|
-| DFPM, Eq. (1) | `hpp_ir/models/archs/hpp_ir_arch.py` → `SkipPatchEmbed` (GAP → 1×1 conv → Sigmoid → channel modulation → 3×3 conv) |
+| DFPM, Eq. (1) | `hpp_ir/models/archs/hpp_ir_arch.py` → `SkipPatchEmbed` |
 | CLPC / skip-connection prompting, Eq. (2)–(4) | `hpp_ir/models/archs/matching_modules.py` → `SpChMatchingModule1/2/3`, applied to the encoder output of levels 1–3 |
 | Progressive DFPM insertion (from the 2nd stage on) | `hpp_ir_arch.py` → `skip_patch_embed1/2/3` and `reduce_chan_level_*` |
 | PCC loss, Eq. (6)–(7) | `hpp_ir/models/image_restoration_model.py` → `pearson_correlation_loss` / `compute_correlation_loss` |
