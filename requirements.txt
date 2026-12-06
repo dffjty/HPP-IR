@@ -1,0 +1,17 @@
+# Tested with Python 3.10 and PyTorch 1.13 / 2.x (CUDA 11.7+)
+torch>=1.13
+torchvision>=0.14
+einops>=0.6
+timm>=0.9
+numpy>=1.21
+opencv-python>=4.6
+scikit-image>=0.19
+scipy>=1.8
+PyYAML>=6.0
+tqdm>=4.62
+natsort>=8.1
+tensorboard>=2.10
+ptflops>=0.6.9
+
+# optional: Weights & Biases logging (set logger.wandb.project in the option file)
+# wandb

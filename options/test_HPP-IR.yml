@@ -1,0 +1,16 @@
+# HPP-IR network definition (used by test.py / params_flops.py)
+# The architecture follows Sec. III of the paper:
+#   DFPM  -> Degradation-Feature Prompt Module (encoder stages 2, 3 and 4)
+#   CLPC  -> Cross-Layer Prompt Component (in every encoder-decoder skip connection)
+network_g:
+  type: HPP_IR
+  inp_channels: 3
+  out_channels: 3
+  dim: 36
+  num_blocks: [4, 4, 6, 8]
+  num_refinement_blocks: 4
+  heads: [1, 2, 4, 8]
+  ffn_expansion_factor: 2.667
+  bias: False
+  LayerNorm_type: WithBias
+  dual_pixel_task: False

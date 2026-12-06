@@ -1,0 +1,154 @@
+# HPP-IR training configuration (Sec. IV-A of the paper).
+# Dataset folders are relative to the repository root - see README for the expected layout.
+name: HPP-IR
+model_type: ImageCleanModel
+scale: 1
+num_gpu: 1  # set 0 for CPU mode
+manual_seed: 100
+
+# ---------------------------------------------------------------- datasets
+datasets:
+  train:
+    name: TrainSet
+    type: Dataset_PairedImage
+    dataroot_gt: ./datasets/train/gt/
+    dataroot_lq: ./datasets/train/input/
+    geometric_augs: true
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+    use_shuffle: true
+    num_worker_per_gpu: 8
+    batch_size_per_gpu: 10
+
+    # ---- progressive (coarse-to-fine) training: 300K iterations in total ----
+    # The paper reports [4, 2, 2, 1, 1] / 3e-4, the values below are the ones used
+    # for the released model (single RTX 3090, 24 GB).
+    mini_batch_sizes: [10, 6, 6, 2, 2]
+    iters: [92000, 84000, 56000, 36000, 32000]
+    gt_size: 256
+    gt_sizes: [128, 160, 160, 256, 256]
+
+    dataset_enlarge_ratio: 1
+    prefetch_mode: cuda
+    pin_memory: true
+
+  val_hazy:
+    name: ValSet_hazy
+    type: Dataset_PairedImage
+    dataroot_gt: ./datasets/test/haze/target/
+    dataroot_lq: ./datasets/test/haze/input/
+    io_backend:
+      type: disk
+
+  val_rain1400:
+    name: ValSet_rain1400
+    type: Dataset_PairedImage
+    dataroot_gt: ./datasets/test/rain/target/
+    dataroot_lq: ./datasets/test/rain/input/
+    io_backend:
+      type: disk
+
+  val_raindrop:
+    name: ValSet_RainDrop
+    type: Dataset_PairedImage
+    dataroot_gt: ./datasets/test/raindrop/target/
+    dataroot_lq: ./datasets/test/raindrop/input/
+    io_backend:
+      type: disk
+
+  val_snow_l:
+    name: ValSet_Snow100K-L
+    type: Dataset_PairedImage
+    dataroot_gt: ./datasets/test/snow/target/
+    dataroot_lq: ./datasets/test/snow/input/
+    io_backend:
+      type: disk
+
+# ---------------------------------------------------------------- network
+network_g:
+  type: HPP_IR
+  inp_channels: 3
+  out_channels: 3
+  dim: 36
+  num_blocks: [4, 4, 6, 8]
+  num_refinement_blocks: 4
+  heads: [1, 2, 4, 8]
+  ffn_expansion_factor: 2.667
+  bias: False
+  LayerNorm_type: WithBias
+  dual_pixel_task: False
+
+# ---------------------------------------------------------------- path
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  resume_state: ~
+
+# ---------------------------------------------------------------- training
+train:
+  total_iter: 300000
+  warmup_iter: -1  # no warm-up
+  use_grad_clip: true
+
+  # 1st cycle: fixed learning rate for 92K iterations.
+  # 2nd cycle: cosine annealing for the remaining 208K iterations.
+  scheduler:
+    type: CosineAnnealingRestartCyclicLR
+    periods: [92000, 208000]
+    restart_weights: [1, 1]
+    eta_mins: [0.0003, 0.000001]
+
+  mixing_augs:
+    mixup: false
+    mixup_beta: 1.2
+    use_identity: true
+
+  optim_g:
+    type: AdamW
+    lr: !!float 3.75e-4  # the paper reports 3e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.999]
+
+  # L = L_rec + alpha * L_cor   (Eq. 8, alpha = 1)
+  pixel_opt:
+    type: L1Loss
+    loss_weight: 1.0
+    reduction: mean
+
+  # Pearson correlation coefficient loss (Eq. 6-7)
+  seq_opt:
+    type: Pearson
+    loss_weight: 1.0
+
+# ---------------------------------------------------------------- validation
+val:
+  window_size: 8
+  val_freq: !!float 3e3
+  save_img: true
+  rgb2bgr: true
+  use_image: true
+  max_minibatch: 8
+
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: true
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: true
+
+# ---------------------------------------------------------------- logging
+logger:
+  print_freq: !!float 1e3
+  save_checkpoint_freq: !!float 3e3
+  use_tb_logger: true
+  wandb: ~  # set logger.wandb.project to enable Weights & Biases
+
+# ---------------------------------------------------------------- distributed
+dist_params:
+  backend: nccl
+  port: 29500

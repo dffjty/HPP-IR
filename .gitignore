@@ -1,0 +1,25 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Training artefacts ---
+experiments/
+tb_logger/
+wandb/
+terminal_log/
+results/
+*.pth
+*.state
+nohup.out
+
+# --- Data ---
+datasets/
+
+# --- Editors ---
+.idea/
+.vscode/
+.DS_Store
