@@ -48,6 +48,8 @@ Average PSNR / SSIM over the four in-domain benchmarks and the unseen rain–haz
 | BaryIR | 27.80 / 0.9339 | 29.95 / 0.8972 | 26.76 / 0.8685 | 26.51 / 0.8684 | 27.76 / 0.8920 | 16.56 / 0.5926 |
 | **HPP–IR (ours)** | **29.32 / 0.9321** | **33.19 / 0.9510** | **31.01 / 0.9465** | **30.15 / 0.9355** | **30.92 / 0.9413** | **28.95 / 0.8988** |
 
+All numbers are measured on the full official test sets of RESIDE-SOTS, Rain1400, Raindrop and Snow100K-L, following the protocol of Sec. IV-A. The validation folders used during training contain only a small subset of each test set, so the PSNR/SSIM printed in the training log are **not** directly comparable with the table above; use `test.py` + `evaluate_psnr_ssim.py` on the complete test sets for the final scores.
+
 ## Installation
 
 ```bash
@@ -120,9 +122,16 @@ python evaluate_psnr_ssim.py --gt datasets/test/haze/target --pred results/haze
 python params_flops.py --res 256
 ```
 
-## Pretrained models
+## Pretrained model
 
-Checkpoints will be linked in the [Releases](https://github.com/dffjty/HPP-IR/releases) section. Each `.pth` follows the training-time state-dict format (`{'params': ...}`), and `test.py` also accepts plain state dicts and `params_ema`.
+The checkpoint of the released HPP-IR model — DFPM exactly as in Eq. (1) (GAP → 1×1 conv → Sigmoid → 3×3 conv), joint L1 + PCC training, 300K iterations — is attached to the [**v1.0.0 release**](https://github.com/dffjty/HPP-IR/releases/tag/v1.0.0):
+
+```bash
+wget https://github.com/dffjty/HPP-IR/releases/download/v1.0.0/HPP-IR_TCSVT2026.pth
+python test.py -i datasets/test/haze/input -o results/haze -w HPP-IR_TCSVT2026.pth
+```
+
+The file stores the weights under the `params` key (the training-time format); `test.py` also accepts plain state dicts and `params_ema`.
 
 ## Repository structure
 
