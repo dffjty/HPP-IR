@@ -47,33 +47,22 @@ pip install -r requirements.txt
 
 ## Datasets
 
-The training set is a **mixed subset sampled from the four datasets used in the paper** — RESIDE-OTS (haze), Rain1400 (rain streaks), Raindrop (raindrops) and Snow100K (snow) — together with synthetic rain–haze composites. All pairs are placed in a **single** `input` / `gt` folder: there is no per-task sub-folder, and the mixing order is handled by the dataloader's shuffling.
-
-| Source | Pairs |
-|---|:---:|
-| RESIDE-OTS (haze) | 2,061 |
-| Rain1400 (rain streaks) | 900 |
-| Raindrop (raindrops) | 818 |
-| Snow100K (snow) | 9,001 |
-| Rain–haze composites | 8,250 |
-| **Total** | **21,030** |
+The training set is a mixed subset of the weather-degraded images used in the paper; low- and high-quality images share the same file names. Both a Google Drive and a Baidu Netdisk mirror are provided for every archive.
 
 ### Download
 
 | Contents | Size | Link |
 |---|:---:|---|
-| Training set (mixed, 21,030 pairs) | ~19 GB | *link to be added* |
+| Training set (all degradations mixed) | ~19 GB | *link to be added* |
 | Test set — haze (SOTS) / rain (Rain1400) / raindrop / snow | ~1.5 GB | *link to be added* |
 | Test set — rain–haze coupled | — | *link to be added* |
 
-Both a Google Drive and a Baidu Netdisk mirror will be provided for each archive.
-
-Arrange the data as follows (low- and high-quality images share the same file names):
+Arrange the data as follows:
 
 ```
 datasets/
 ├── train/
-│   ├── input/        # degraded images, all degradations mixed
+│   ├── input/        # degraded images
 │   └── gt/           # corresponding clean images
 └── test/
     ├── haze/         {input, target}
@@ -186,7 +175,9 @@ This code is built on [BasicSR](https://github.com/XPixelGroup/BasicSR) and foll
 
 ## Contact
 
+For questions about the code, please contact
+
 - Jiafeng Li — <lijiafeng@bjut.edu.cn>
 - Tongyu Jia — <jiaty@emails.bjut.edu.cn>
 
-Please open a GitHub Issue for questions about the code.
+You are also welcome to open a GitHub Issue.
