@@ -28,12 +28,12 @@ The full model has **14.82 M** parameters and **78.35 GMacs**, and runs in **0.0
 
 ## Results
 
-Restoration examples on the four benchmarks and on the unseen rain–haze coupled set are shown in Figs. 5–9 of the paper; full-resolution comparisons are linked below:
+Restoration examples on the four benchmarks and on the rain–haze coupled set are shown in Figs. 5–9 of the paper; full-resolution comparisons are linked below:
 
 - Dehazing (SOTS), deraining (Rain1400), raindrop removal, desnowing (Snow100K-L) — *link to be added*
-- Rain–haze coupled set (zero-shot generalisation) — *link to be added*
+- Rain–haze coupled set — *link to be added*
 
-Overall, HPP-IR reaches **30.92 dB / 0.9413** average PSNR/SSIM over the four benchmarks and **28.95 dB / 0.8988** on the unseen coupled set; the complete comparison table is Table I of the paper. All scores are measured on the full official test sets following the protocol of Sec. IV-A — the small subsets used for validation during training are not directly comparable with these numbers.
+Overall, HPP-IR reaches **30.92 dB / 0.9413** average PSNR/SSIM over the four benchmarks and **28.95 dB / 0.8988** on the rain–haze coupled set; the complete comparison table is Table I of the paper. All scores are measured on the full official test sets following the protocol of Sec. IV-A — the small subsets used for validation during training are not directly comparable with these numbers.
 
 ## Installation
 
@@ -47,29 +47,41 @@ pip install -r requirements.txt
 
 ## Datasets
 
-We follow the standard all-in-one restoration protocol: RESIDE-OTS → SOTS for dehazing, Rain1400 for rain streaks, Raindrop for raindrops, Snow100K → Snow100K-L for desnowing. The rain–haze **coupled** set is never used for training; it only serves the zero-shot evaluation.
+The training set is a **mixed subset sampled from the four datasets used in the paper** — RESIDE-OTS (haze), Rain1400 (rain streaks), Raindrop (raindrops) and Snow100K (snow) — together with synthetic rain–haze composites. All pairs are placed in a **single** `input` / `gt` folder: there is no per-task sub-folder, and the mixing order is handled by the dataloader's shuffling.
 
-**Download** — the exact folders used in our experiments, already arranged as `input` / `gt` pairs:
+| Source | Pairs |
+|---|:---:|
+| RESIDE-OTS (haze) | 2,061 |
+| Rain1400 (rain streaks) | 900 |
+| Raindrop (raindrops) | 818 |
+| Snow100K (snow) | 9,001 |
+| Rain–haze composites | 8,250 |
+| **Total** | **21,030** |
 
-- Training set (four degradations mixed) — *link to be added*
-- Test sets: haze / rain / raindrop / snow — *link to be added*
-- Rain–haze coupled test set (zero-shot) — *link to be added*
+### Download
 
-Arrange the data as follows (low- and high-quality images must share the same file names):
+| Contents | Size | Link |
+|---|:---:|---|
+| Training set (mixed, 21,030 pairs) | ~19 GB | *link to be added* |
+| Test set — haze (SOTS) / rain (Rain1400) / raindrop / snow | ~1.5 GB | *link to be added* |
+| Test set — rain–haze coupled | — | *link to be added* |
+
+Both a Google Drive and a Baidu Netdisk mirror will be provided for each archive.
+
+Arrange the data as follows (low- and high-quality images share the same file names):
 
 ```
 datasets/
 ├── train/
-│   ├── input/        # degraded images, all four degradations mixed
+│   ├── input/        # degraded images, all degradations mixed
 │   └── gt/           # corresponding clean images
 └── test/
     ├── haze/         {input, target}
     ├── rain/         {input, target}
     ├── raindrop/     {input, target}
-    └── snow/         {input, target}
+    ├── snow/         {input, target}
+    └── coupled/      {input, target}
 ```
-
-The paths can be changed in `options/train_HPP-IR.yml` (`datasets.train.dataroot_*`).
 
 ## Training
 
