@@ -28,12 +28,11 @@ The full model has **14.82 M** parameters and **78.35 GMacs**, and runs in **0.0
 
 ## Results
 
-Restoration examples on the four benchmarks and on the rain–haze coupled set are shown in Figs. 5–9 of the paper; full-resolution comparisons are linked below:
+Qualitative comparisons for dehazing, deraining, raindrop removal, desnowing and the rain–haze coupled set are given in **Figs. 5–9 of the paper**.
 
-- Dehazing (SOTS), deraining (Rain1400), raindrop removal, desnowing (Snow100K-L) — *link to be added*
-- Rain–haze coupled set — *link to be added*
+Overall, HPP-IR reaches **30.92 dB / 0.9413** average PSNR/SSIM over the four benchmarks and **28.95 dB / 0.8988** on the rain–haze coupled set; the complete comparison against the other methods is **Table I of the paper**.
 
-Overall, HPP-IR reaches **30.92 dB / 0.9413** average PSNR/SSIM over the four benchmarks and **28.95 dB / 0.8988** on the rain–haze coupled set; the complete comparison table is Table I of the paper. All scores are measured on the full official test sets following the protocol of Sec. IV-A — the small subsets used for validation during training are not directly comparable with these numbers.
+All scores follow the protocol of Sec. IV-A. Note that the validation folders shipped for training are small subsets of the test sets, so the numbers printed by `train.py` are not comparable with the paper.
 
 ## Installation
 
