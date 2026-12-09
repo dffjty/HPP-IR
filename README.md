@@ -54,7 +54,7 @@ The training set is a mixed subset of the weather-degraded images used in the pa
 The whole release is hosted as **one shared folder** on each mirror, keeping the layout below.
 
 - **Google Drive** — https://drive.google.com/drive/folders/1VoSV5tpc9PG0IjlOw-KO_m95ALDqQgc3
-- **Baidu Netdisk** — *link to be added* (extraction code: *to be added*)
+- **Baidu Netdisk** — https://pan.baidu.com/s/1tkGTrgYBUzzHT6aX9zgw2Q?pwd=sipl (code: `sipl`)
 
 Contents of the folder:
 
