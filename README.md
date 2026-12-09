@@ -51,26 +51,22 @@ The training set is a mixed subset of the weather-degraded images used in the pa
 
 ### Download
 
-The whole release is hosted as **one shared folder** on each mirror, keeping the layout below:
+The whole release is hosted as **one shared folder** on each mirror, keeping the layout below.
 
-| Mirror | Link |
-|---|---|
-| Google Drive (`HPP-IR/dataset`) | *link to be added* |
-| Baidu Netdisk | *link to be added* (extraction code: *to be added*) |
+- **Google Drive** — https://drive.google.com/drive/folders/1VoSV5tpc9PG0IjlOw-KO_m95ALDqQgc3
+- **Baidu Netdisk** — *link to be added* (extraction code: *to be added*)
 
 Contents of the folder:
 
-| Archive | Extract to | Size |
-|---|---|:---:|
-| `train/input.zip` | `datasets/train/input/` | 8.8 GB |
-| `train/gt.zip` | `datasets/train/gt/` | 9.5 GB |
-| `test/haze.zip` | `datasets/test/haze/` | 306 MB |
-| `test/rain.zip` | `datasets/test/rain/` | 1.0 GB |
-| `test/raindrop.zip` | `datasets/test/raindrop/` | 60 MB |
-| `test/snow.zip` | `datasets/test/snow/` | 1.9 GB |
-| `test/couple.zip` | `datasets/test/coupled/` | 368 MB |
-
-> Google Drive shows a "can't scan this file for viruses" warning for anything above 100 MB — choose **Download anyway**. For command-line downloading, `gdown --folder <folder-link>` also works.
+| Archive | Extract to |
+|---|---|
+| `train/input.zip` | `datasets/train/input/` |
+| `train/gt.zip` | `datasets/train/gt/` |
+| `test/haze.zip` | `datasets/test/haze/` |
+| `test/rain.zip` | `datasets/test/rain/` |
+| `test/raindrop.zip` | `datasets/test/raindrop/` |
+| `test/snow.zip` | `datasets/test/snow/` |
+| `test/couple.zip` | `datasets/test/coupled/` |
 
 Arrange the data as follows:
 
@@ -86,6 +82,24 @@ datasets/
     ├── snow/         {input, target}
     └── coupled/      {input, target}
 ```
+
+### Paths
+
+Every path in this repository is relative to the repository root, so the layout above is all you need after a fresh clone. If your data lives elsewhere, edit the dataset roots in `options/train_HPP-IR.yml`:
+
+```yaml
+datasets:
+  train:
+    dataroot_gt: datasets/train/gt/           # <- your path
+    dataroot_lq: datasets/train/input/        # <- your path
+  val_hazy:
+    dataroot_gt: datasets/test/haze/target/   # <- your path
+    dataroot_lq: datasets/test/haze/input/    # <- your path
+  # val_rain1400 / val_raindrop / val_snow_l follow the same pattern
+```
+
+The same applies to `--weights` in the inference command below (point it to the checkpoint you downloaded) and to `--yaml` if you keep your config somewhere else.
+
 
 ## Training
 
