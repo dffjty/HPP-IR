@@ -141,7 +141,7 @@ python test.py -i datasets/test/haze/input -o results/haze -w HPP-IR_TCSVT2026.p
 
 The file stores the weights under the `params` key (the training-time format); `test.py` also accepts plain state dicts and `params_ema`.
 
-The same file is mirrored in the shared folder above under `weight/`, so the data and the checkpoint can be fetched from one place.
+The same file is mirrored in the shared folder above as `weight/HPP-IR_TCSVT2026.pth`, so the data and the checkpoint can be fetched from one place.
 
 ## Repository structure
 
