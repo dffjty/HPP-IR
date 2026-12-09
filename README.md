@@ -32,7 +32,7 @@ Qualitative comparisons for dehazing, deraining, raindrop removal, desnowing and
 
 Overall, HPP-IR reaches **30.92 dB / 0.9413** average PSNR/SSIM over the four benchmarks and **28.95 dB / 0.8988** on the rain–haze coupled set; the complete comparison against the other methods is **Table I of the paper**.
 
-All scores follow the protocol of Sec. IV-A. Note that the validation folders shipped for training are small subsets of the test sets, so the numbers printed by `train.py` are not comparable with the paper.
+All scores follow the protocol of Sec. IV-A. The validation folders included with the release are small subsets of the test sets, so the numbers printed by `train.py` differ from the test-set scores in the paper.
 
 ## Installation
 
