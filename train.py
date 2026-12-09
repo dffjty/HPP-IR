@@ -306,7 +306,7 @@ def main():
                     model.update_learning_rate(
                         current_iter, warmup_iter=opt['train'].get('warmup_iter', -1), value_scheduler=np.mean(loss_list))
                     loss_writer.add_scalar('loss sche_step', np.mean(loss_list), current_iter)
-                    # 【新增代码】上传 scheduler loss 到 wandb
+                    # also log the scheduled loss to Weights & Biases
 
                     wandb.log({'loss sche_step': np.mean(loss_list)}, step=current_iter)
 
@@ -351,7 +351,7 @@ def main():
             for l_name in model.loss_dict:
                 loss_writer.add_scalar('{} loss'.format(l_name), model.loss_dict[l_name], current_iter)
 
-                # 【新增代码】上传各指标 loss 到 wandb
+                # also log every loss term to Weights & Biases
                 wandb.log({'{} loss'.format(l_name): model.loss_dict[l_name]}, step=current_iter)
 
             loss_list.append(model.loss_total)
@@ -384,7 +384,7 @@ def main():
                 wandb_val_logs = {}  # collect every metric of this iteration, log once
 
                 for val_name, val_loader in val_loaders.items():
-                    # 运行验证，指标会保存在 model.metric_results 中
+                    # run the validation pass; metrics are kept in model.metric_results
                     model.validation(val_loader, current_iter, tb_logger,
                                      opt['val']['save_img'], rgb2bgr, use_image)
 
@@ -396,7 +396,7 @@ def main():
                     total_psnr += current_psnr
                     total_ssim += current_ssim
 
-                    # 记录单个数据集的 Tensorboard 和 WandB
+                    # log per-dataset metrics to TensorBoard and W&B
                     if current_psnr != 0:
                         loss_writer.add_scalar(f'psnr_{val_name}', current_psnr, current_iter)
                         wandb_val_logs[f'psnr_{val_name}'] = current_psnr
@@ -404,7 +404,7 @@ def main():
                         loss_writer.add_scalar(f'ssim_{val_name}', current_ssim, current_iter)
                         wandb_val_logs[f'ssim_{val_name}'] = current_ssim
 
-                # 【新增】计算平均值并上传
+                # average over the validation sets and log it
                 if num_datasets > 0:
                     avg_psnr = total_psnr / num_datasets
                     avg_ssim = total_ssim / num_datasets

@@ -122,7 +122,7 @@ class CharbonnierLoss(nn.Module):
         return self.loss_weight * loss
 
 
-# ================== 补全：SSIM损失 完整实现 ==================
+# ----------------------------------------------------------------- SSIM loss
 def gaussian(window_size, sigma):
     gauss = torch.Tensor([exp(-(x - window_size//2)**2/float(2*sigma**2)) for x in range(window_size)])
     return gauss/gauss.sum()
@@ -156,7 +156,7 @@ def _ssim(img1, img2, window, window_size, channel, size_average = True):
         return ssim_map.mean(1).mean(1).mean(1)
 
 class SSIMLoss(nn.Module):
-    """SSIM loss for image restoration (hpp_ir兼容)"""
+    """SSIM loss for image restoration."""
     def __init__(self, loss_weight=1.0, window_size=11, size_average=True):
         super(SSIMLoss, self).__init__()
         self.loss_weight = loss_weight
@@ -177,11 +177,11 @@ class SSIMLoss(nn.Module):
             self.window = window
             self.channel = channel
 
-        # SSIM越大越好，损失取 1 - SSIM
+        # higher SSIM is better, so the loss is 1 - SSIM
         return self.loss_weight * (1 - _ssim(pred, target, window, self.window_size, channel, self.size_average))
 
 
-# ================== 补全：VGG感知损失 完整实现 ==================
+# ------------------------------------------------------------ perceptual loss
 class PerceptualLoss(nn.Module):
     """VGG19 perceptual loss (ImageNet pre-trained, used in the loss ablation)."""
     def __init__(self, loss_weight=1.0, vgg_layer='relu3_3', use_input_norm=True):
@@ -202,7 +202,7 @@ class PerceptualLoss(nn.Module):
             'relu5_3': 33
         }[vgg_layer]
 
-        # 截取VGG到指定层
+        # truncate VGG at the requested layer
         self.vgg = nn.Sequential(*list(vgg_pretrained.children())[:self.layer_index+1])
         for param in self.vgg.parameters():
             param.requires_grad = False
@@ -219,9 +219,9 @@ class PerceptualLoss(nn.Module):
             pred = (pred - self.mean) / self.std
             target = (target - self.mean) / self.std
 
-        # 提取特征
+        # extract features
         pred_feat = self.vgg(pred)
         target_feat = self.vgg(target)
 
-        # 计算L1距离作为感知损失
+        # L1 distance between features serves as the perceptual loss
         return self.loss_weight * F.l1_loss(pred_feat, target_feat)
