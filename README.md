@@ -45,18 +45,16 @@ pip install -r requirements.txt
 
 ## Datasets
 
-The training set is a mixed subset of the weather-degraded images used in the paper; low- and high-quality images share the same file names. Both a Google Drive and a Baidu Netdisk mirror are provided.
+The training set is a mixed subset of the weather-degraded images used in the paper; low- and high-quality images share the same file names.
 
 ### Download
 
-The whole release is hosted as **one shared folder** on each mirror, keeping the layout below.
+Everything is hosted in **one shared folder per mirror** — the folder contains `dataset/` (archives below) and `weight/` (the checkpoint, see [Pretrained model](#pretrained-model)):
 
-- **Google Drive** — https://drive.google.com/drive/folders/1VoSV5tpc9PG0IjlOw-KO_m95ALDqQgc3
-- **Baidu Netdisk** — https://pan.baidu.com/s/1tkGTrgYBUzzHT6aX9zgw2Q?pwd=sipl (code: `sipl`)
+- **Google Drive** — https://drive.google.com/drive/folders/1EvskpjFFQU7FIRBqdPZCrmedJpxy_x8W
+- **Baidu Netdisk** — https://pan.baidu.com/s/1KIzOsQRyiEGucZPqp13nwg?pwd=sipl (code: `sipl`)
 
-Contents of the folder:
-
-| Archive | Extract to |
+| Archive (inside `dataset/`) | Extract to |
 |---|---|
 | `train/input.zip` | `datasets/train/input/` |
 | `train/gt.zip` | `datasets/train/gt/` |
@@ -142,6 +140,8 @@ python test.py -i datasets/test/haze/input -o results/haze -w HPP-IR_TCSVT2026.p
 ```
 
 The file stores the weights under the `params` key (the training-time format); `test.py` also accepts plain state dicts and `params_ema`.
+
+The same file is mirrored in the shared folder above under `weight/`, so the data and the checkpoint can be fetched from one place.
 
 ## Repository structure
 
