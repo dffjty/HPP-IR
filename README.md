@@ -47,15 +47,30 @@ pip install -r requirements.txt
 
 ## Datasets
 
-The training set is a mixed subset of the weather-degraded images used in the paper; low- and high-quality images share the same file names. Both a Google Drive and a Baidu Netdisk mirror are provided for every archive.
+The training set is a mixed subset of the weather-degraded images used in the paper; low- and high-quality images share the same file names. Both a Google Drive and a Baidu Netdisk mirror are provided.
 
 ### Download
 
-| Contents | Size | Link |
-|---|:---:|---|
-| Training set (all degradations mixed) | ~19 GB | *link to be added* |
-| Test set — haze (SOTS) / rain (Rain1400) / raindrop / snow | ~1.5 GB | *link to be added* |
-| Test set — rain–haze coupled | — | *link to be added* |
+The whole release is hosted as **one shared folder** on each mirror, keeping the layout below:
+
+| Mirror | Link |
+|---|---|
+| Google Drive (`HPP-IR/dataset`) | *link to be added* |
+| Baidu Netdisk | *link to be added* (extraction code: *to be added*) |
+
+Contents of the folder:
+
+| Archive | Extract to | Size |
+|---|---|:---:|
+| `train/input.zip` | `datasets/train/input/` | 8.8 GB |
+| `train/gt.zip` | `datasets/train/gt/` | 9.5 GB |
+| `test/haze.zip` | `datasets/test/haze/` | 306 MB |
+| `test/rain.zip` | `datasets/test/rain/` | 1.0 GB |
+| `test/raindrop.zip` | `datasets/test/raindrop/` | 60 MB |
+| `test/snow.zip` | `datasets/test/snow/` | 1.9 GB |
+| `test/couple.zip` | `datasets/test/coupled/` | 368 MB |
+
+> Google Drive shows a "can't scan this file for viruses" warning for anything above 100 MB — choose **Download anyway**. For command-line downloading, `gdown --folder <folder-link>` also works.
 
 Arrange the data as follows:
 
